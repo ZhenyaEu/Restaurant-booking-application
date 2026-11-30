@@ -9,7 +9,7 @@ describe('CartService', () => {
   let httpMock: HttpTestingController;
   const apiUrl = 'http://localhost:3000/api/cart';
 
-  // Моковые данные блюд для тестов
+  // Sample dish data for testing
   const mockPizza: Dish = {
     id: 1,
     name: 'Margherita Pizza',
@@ -40,7 +40,7 @@ describe('CartService', () => {
   });
 
   afterEach(() => {
-    // Проверяем, что не осталось зависших необработанных HTTP-запросов
+    //  We check to make sure there are no pending, unprocessed HTTP requests
     httpMock.verify();
   });
 
@@ -55,7 +55,7 @@ describe('CartService', () => {
   it('should add a new dish, calculate totals, and sync with server', () => {
     service.addToCart(mockPizza);
 
-    // Ожидаем POST-запрос на синхронизацию корзины
+    // We are waiting for a POST request to synchronize the shopping cart
     const req = httpMock.expectOne(apiUrl);
     expect(req.request.method).toBe('POST');
     expect(req.request.body.items.length).toBe(1);
@@ -84,12 +84,12 @@ describe('CartService', () => {
     service.addToCart(mockPizza);
     httpMock.expectOne(apiUrl).flush([]);
 
-    // Увеличиваем на 1 -> станет 2
+    // We increase the quantity by 1 -> will become 2
     service.updateQuantity(mockPizza.id, 1);
     httpMock.expectOne(apiUrl).flush([]);
     expect(service.totalCount()).toBe(2);
 
-    // Уменьшаем на 2 -> станет 0, позиция должна удалиться
+    // We decrease the quantity by 2 -> will become 0, the item should be removed
     service.updateQuantity(mockPizza.id, -2);
     const deleteReq = httpMock.expectOne(apiUrl);
     expect(deleteReq.request.body.items.length).toBe(0);
