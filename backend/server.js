@@ -339,10 +339,10 @@ app.patch('/api/waiter/orders/:id/complete', isWaiter, async (req, res) => {
 // Start the MongoDB Atlas connection and server
 mongoose.connect(process.env.MONGO_URI)
   .then(async () => {
-    console.log('✅ Успешное подключение к MongoDB Atlas!');
+    console.log('✅ Connection to MongoDB Atlas successful!');
     await seedDatabase();
-    app.listen(PORT, () => console.log(`🚀 Сервер запущен на http://localhost:${PORT}`));
+    app.listen(PORT, () => console.log(`🚀 Server started at http://localhost:${PORT}`));
   })
   .catch((err) => {
-    console.error('❌ Ошибка подключения к MongoDB Atlas:', err.message);
+    console.error('❌ Error connecting to MongoDB Atlas:', err.message);
   });
