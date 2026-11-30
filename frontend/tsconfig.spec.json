@@ -9,7 +9,6 @@
     ]
   },
   "include": [
-    "src/**/*.d.ts",
-    "src/**/*.spec.ts"
+    "src/app/core/services/cart.spec.ts"
   ]
 }

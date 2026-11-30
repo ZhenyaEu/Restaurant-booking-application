@@ -11,7 +11,8 @@ A full-stack restaurant management, food ordering, and table reservation platfor
 * **UI & Styling:** Angular Material, Custom SCSS, CSS Custom Properties (Light / Dark Theme)
 * **PDF Generation:** `jspdf` & `jspdf-autotable`
 * **Architecture:** Functional Route Guards, HTTP JWT Interceptor, Responsive Mobile Burger Menu
-* **Lazy-loaded standalone routes via loadComponent
+* **Performance & Testing:** Lazy-loaded standalone routes (`loadComponent`) & Unit tests for reactive Signals state (`Vitest` / `HttpTestingController`)
+
 
 ### **Backend**
 * **Runtime & Framework:** Node.js, Express.js
@@ -99,6 +100,12 @@ ng serve
 ```
 Navigate to `http://localhost:4200/` in your browser.
 
+### 4. Running Unit Tests
+To run the unit tests for `CartService` (reactive state & HTTP synchronization):
+```bash
+cd frontend
+ng test
+```
 ---
 
 ## 📁 Project Structure
