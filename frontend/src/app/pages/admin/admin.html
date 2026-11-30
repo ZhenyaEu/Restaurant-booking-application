@@ -32,7 +32,7 @@
         </div>
         }
 
-        <form [formGroup]="dishForm" #formDirective="ngForm" (ngSubmit)="onSubmitDish()" class="admin-form">
+        <form [formGroup]="dishForm" #formDirective="ngForm" (ngSubmit)="onSubmitDish(formDirective)" class="admin-form">
           <mat-form-field appearance="outline">
             <mat-label>Dish Name</mat-label>
             <input matInput formControlName="name">

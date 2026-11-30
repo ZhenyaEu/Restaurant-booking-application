@@ -1,32 +1,51 @@
 import { Routes } from '@angular/router';
-import { Home } from './pages/home/home';
-import { About } from './pages/about/about';
-import { Admin } from './pages/admin/admin';
-import { RestaurantsComponent } from './pages/restaurants/restaurants';
-import { RestaurantDetailComponent } from './pages/restaurant-detail/restaurant-detail';
 import { adminGuard } from './core/guards/admin-guard';
-import { OrdersComponent } from './pages/orders/orders';
 import { waiterGuard } from './core/guards/waiter-guard';
 import { notWaiterGuard } from './core/guards/not-waiter-guard';
-import { ReservationsComponent } from './pages/reservations/reservations';
-import { ProfileComponent } from './pages/profile/profile';
 import { customerGuard } from './core/guards/customer-guard';
 
 
 export const routes: Routes = [
-  // If the address is empty (http://localhost:4200), show the Home page
-  { path: '', component: Home }, 
-  { path: 'restaurants', component: RestaurantsComponent, canActivate: [notWaiterGuard] },
-  { path: 'restaurants/:id', component: RestaurantDetailComponent, canActivate: [notWaiterGuard] },
-  
-  // If the address is http://localhost:4200/about, show the About page
-  { path: 'about', component: About },
-
-  { path: 'admin', component: Admin, canActivate: [adminGuard] },
-  { path: 'orders', component: OrdersComponent, canActivate: [waiterGuard] },
-  { path: 'reservations', component: ReservationsComponent, canActivate: [waiterGuard] },
-  { path: 'profile', component: ProfileComponent, canActivate: [customerGuard] },
-  
-  // Redirect to the home page if the user enters a nonexistent address
-  { path: '**', redirectTo: '' } 
+  {
+    path: '',
+    loadComponent: () => import('./pages/home/home').then(m => m.Home)
+  },
+  {
+    path: 'restaurants',
+    canActivate: [notWaiterGuard],
+    loadComponent: () => import('./pages/restaurants/restaurants').then(m => m.RestaurantsComponent)
+  },
+  {
+    path: 'restaurants/:id',
+    canActivate: [notWaiterGuard],
+    loadComponent: () => import('./pages/restaurant-detail/restaurant-detail').then(m => m.RestaurantDetailComponent)
+  },
+  {
+    path: 'about',
+    loadComponent: () => import('./pages/about/about').then(m => m.About)
+  },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin/admin').then(m => m.AdminComponent)
+  },
+  {
+    path: 'orders',
+    canActivate: [waiterGuard],
+    loadComponent: () => import('./pages/orders/orders').then(m => m.OrdersComponent)
+  },
+  {
+    path: 'reservations',
+    canActivate: [waiterGuard],
+    loadComponent: () => import('./pages/reservations/reservations').then(m => m.ReservationsComponent)
+  },
+  {
+    path: 'profile',
+    canActivate: [customerGuard],
+    loadComponent: () => import('./pages/profile/profile').then(m => m.ProfileComponent)
+  },
+  {
+    path: '**',
+    redirectTo: ''
+  }
 ];

@@ -1,85 +1,81 @@
-import { Component, DestroyRef, OnInit, inject, signal, viewChild } from '@angular/core';
-import { FormBuilder, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormGroupDirective } from '@angular/forms';
+import { MatTabsModule } from '@angular/material/tabs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatTabsModule } from '@angular/material/tabs';
-import { Customer, DishesService } from '../../core/services/dishes';
+import { DishesService } from '../../core/services/dishes';
 
 @Component({
   selector: 'app-admin',
-  imports: [
-    ReactiveFormsModule,
-    MatTabsModule,
-    MatFormFieldModule,
-    MatInputModule,
-  ],
+  standalone: true,
+  imports: [MatTabsModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule],
   templateUrl: './admin.html',
-  styleUrl: './admin.scss',
+  styleUrl: './admin.scss'
 })
-export class Admin implements OnInit {
+export class AdminComponent implements OnInit {
   private fb = inject(FormBuilder);
   private dishesService = inject(DishesService);
-  private destroyRef = inject(DestroyRef);
-  private formDirective = viewChild.required<FormGroupDirective>('formDirective');
-  private successMessageTimer: ReturnType<typeof setTimeout> | null = null;
+  private messageTimeout?: ReturnType<typeof setTimeout>;
 
-  customers = signal<Customer[]>([]);
-  successMessage = signal('');
+  customers = signal<any[]>([]);
+  dishForm!: FormGroup;
   selectedFile: File | null = null;
-
-  dishForm: FormGroup = this.fb.group({
-    name: ['', Validators.required],
-    description: ['', Validators.required],
-    price: [null, [Validators.required, Validators.min(1)]],
-  });
+  successMessage = signal<string>('');
 
   ngOnInit() {
-    this.destroyRef.onDestroy(() => this.clearSuccessMessageTimer());
+    this.loadCustomers();
+
+    this.dishForm = this.fb.group({
+      name: ['', [Validators.required]],
+      description: ['', [Validators.required]],
+      price: [null, [Validators.required, Validators.min(1)]]
+    });
+  }
+
+  loadCustomers() {
     this.dishesService.getCustomers().subscribe({
       next: (data) => this.customers.set(data),
-      error: (err) => console.error('Could not load customers', err),
+      error: (err) => console.error('Failed to load customers', err)
     });
   }
 
-  onFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    this.selectedFile = input.files?.[0] ?? null;
-  }
-
-  onSubmitDish() {
-    if (this.dishForm.invalid || !this.selectedFile) {
-      return;
+  // Перехватываем файл при выборе пользователем
+  onFileSelected(event: any) {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.selectedFile = file;
     }
-
-    const formData = new FormData();
-    formData.append('name', this.dishForm.value.name);
-    formData.append('description', this.dishForm.value.description);
-    formData.append('price', String(this.dishForm.value.price));
-    formData.append('image', this.selectedFile);
-
-    this.dishesService.addDish(formData).subscribe({
-      next: () => {
-        this.showSuccessMessage('Dish added successfully.');
-        this.formDirective().resetForm();
-        this.selectedFile = null;
-      },
-      error: (err) => console.error('Could not add dish', err),
-    });
   }
 
-  private showSuccessMessage(message: string) {
-    this.successMessage.set(message);
-    this.clearSuccessMessageTimer();
-    this.successMessageTimer = setTimeout(() => {
-      this.successMessage.set('');
-      this.successMessageTimer = null;
-    }, 3000);
-  }
+  onSubmitDish(formDirective: FormGroupDirective) {
+    if (this.dishForm.valid && this.selectedFile) {
+      const formData = new FormData();
+      formData.append('name', this.dishForm.get('name')?.value);
+      formData.append('description', this.dishForm.get('description')?.value);
+      formData.append('price', this.dishForm.get('price')?.value);
+      formData.append('image', this.selectedFile);
 
-  private clearSuccessMessageTimer() {
-    if (this.successMessageTimer) {
-      clearTimeout(this.successMessageTimer);
-      this.successMessageTimer = null;
+      this.dishesService.addDish(formData).subscribe({
+        next: () => {
+          this.successMessage.set('Dish successfully added!');
+
+          if (this.messageTimeout) {
+            clearTimeout(this.messageTimeout);
+          }
+
+          // Запускаем новый таймер на 3 секунды (3000 мс)
+          this.messageTimeout = setTimeout(() => {
+            this.successMessage.set('');
+          }, 500);
+
+          // Полностью сбрасываем и значения, и состояние валидации Angular Material
+          formDirective.resetForm();
+          this.selectedFile = null;
+
+
+        },
+        error: (err) => console.error('Error adding dish', err)
+      });
     }
   }
 }

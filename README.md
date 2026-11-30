@@ -11,6 +11,7 @@ A full-stack restaurant management, food ordering, and table reservation platfor
 * **UI & Styling:** Angular Material, Custom SCSS, CSS Custom Properties (Light / Dark Theme)
 * **PDF Generation:** `jspdf` & `jspdf-autotable`
 * **Architecture:** Functional Route Guards, HTTP JWT Interceptor, Responsive Mobile Burger Menu
+* **Lazy-loaded standalone routes via loadComponent
 
 ### **Backend**
 * **Runtime & Framework:** Node.js, Express.js
