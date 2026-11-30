@@ -14,8 +14,8 @@
       <input matInput type="password" formControlName="password">
     </mat-form-field>
 
-    @if (errorMessage) {
-      <p class="error-text">{{ errorMessage }}</p>
+    @if (errorMessage()) {
+      <p class="error-text">{{ errorMessage() }}</p>
     }
   </form>
 </mat-dialog-content>

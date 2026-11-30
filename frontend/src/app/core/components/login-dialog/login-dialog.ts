@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,21 +22,24 @@ export class LoginDialog {
   private authService = inject(AuthService);
   private dialogRef = inject(MatDialogRef<LoginDialog>);
 
+  errorMessage = signal<string>('');
+
   loginForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]]
   });
 
-  errorMessage: string = '';
-
+  
   onSubmit() {
     if (this.loginForm.valid) {
+      this.errorMessage.set('');
+      
       this.authService.login(this.loginForm.value).subscribe({
         next: () => {
           this.dialogRef.close();
         },
         error: (err) => {
-          this.errorMessage = err.error?.message || 'Invalid email or password';
+          this.errorMessage.set(err.error?.message || 'Invalid email or password');
         }
       });
     }
