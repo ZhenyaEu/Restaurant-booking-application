@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,6 +22,8 @@ export class RegisterDialogComponent {
   private authService = inject(AuthService);
   private dialogRef = inject(MatDialogRef<RegisterDialogComponent>);
 
+  errorMessage = signal<string>('');
+
   registerForm: FormGroup = this.fb.group({
     firstName: ['', [Validators.required]],
     secondName: ['', [Validators.required]],
@@ -29,7 +31,7 @@ export class RegisterDialogComponent {
     password: ['', [Validators.required, Validators.minLength(6)]]
   });
 
-  errorMessage: string = '';
+  
 
   onSubmit() {
     if (this.registerForm.valid) {
@@ -38,7 +40,7 @@ export class RegisterDialogComponent {
           this.dialogRef.close(); // Close the dialog after success
         },
         error: (err) => {
-          this.errorMessage = err.error?.message || 'Registration failed';
+          this.errorMessage.set(err.error?.message || 'Registration failed');
         }
       });
     }

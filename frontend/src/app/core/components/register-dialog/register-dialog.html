@@ -1,7 +1,7 @@
 <h2 mat-dialog-title>Sign Up</h2>
 
 <mat-dialog-content>
-  <form [formGroup]="registerForm" class="dialog-form" (ngSubmit)="onSubmit()">
+  <form id="registerForm" [formGroup]="registerForm" class="dialog-form" (ngSubmit)="onSubmit()">
     
     <mat-form-field appearance="outline">
       <mat-label>Enter First Name</mat-label>
@@ -23,13 +23,13 @@
       <input matInput type="password" formControlName="password">
     </mat-form-field>
 
-    @if (errorMessage) {
-      <p class="error-text">{{ errorMessage }}</p>
+    @if (errorMessage()) {
+      <p class="error-text">{{ errorMessage() }}</p>
     }
   </form>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button class="btn-cancel" (click)="onCancel()">Cancel</button>
-  <button class="btn-submit" [disabled]="registerForm.invalid" (click)="onSubmit()">Submit</button>
+  <button type="button" class="btn-cancel" (click)="onCancel()">Cancel</button>
+  <button type="submit" form="registerForm" class="btn-submit" [disabled]="registerForm.invalid">Submit</button>
 </mat-dialog-actions>
